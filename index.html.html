@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Pribadi - Matrix Style</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Courier New', monospace;
+      color: #00ff00;
+    }
+
+    #matrixCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: black;
+      transition: background-color 0.5s ease;
+    }
+
+    .profile {
+      position: absolute;
+      top: 20%;
+      left: 10%;
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      display: none;
+    }
+
+    .loading, .prank {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 24px;
+      background-color: black;
+      padding: 20px;
+      border-radius: 10px;
+      animation: blink 1s infinite;
+      text-align: center;
+    }
+
+    .prank {
+      display: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 10px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 14px;
+      background-color: rgba(0, 0, 0, 0.5);
+      padding: 5px 0;
+    }
+
+    .typed {
+      white-space: pre-wrap;
+      border-right: 2px solid #00ff00;
+      animation: blinkCursor 0.7s steps(1) infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes blinkCursor {
+      0% { border-color: transparent; }
+      50% { border-color: #00ff00; }
+      100% { border-color: transparent; }
+    }
+
+    select {
+      background-color: black;
+      color: #00ff00;
+      border: 1px solid #00ff00;
+      padding: 5px;
+      margin-bottom: 15px;
+      font-family: 'Courier New', monospace;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrixCanvas"></canvas>
+
+  <div class="loading" id="loading">Memuat...</div>
+  <div class="prank" id="prank">⚠️ Data Anda Telah Diambil 😱</div>
+
+  <div class="profile" id="profile">
+    <label for="bgSelect">Ganti Latar:</label>
+    <select id="bgSelect">
+      <option value="black">Hitam</option>
+      <option value="#001f3f">Biru Gelap</option>
+      <option value="#2c003e">Ungu Gelap</option>
+      <option value="#003300">Hijau Gelap</option>
+    </select>
+
+    <h1 class="typed" id="typedName"></h1>
+    <p class="typed" id="typedDesc"></p>
+    <p class="typed" id="typedLocation"></p>
+    <p class="typed" id="typedBio"></p>
+    <p class="typed" id="typedGmail"></p>
+    <p class="typed" id="typedInstagram"></p>
+    <p class="typed" id="typedClosing"></p>
+  </div>
+
+  <div class="footer">
+    &copy; 2025 Muhammad Hizbi Asegaf Almaimun. All rights reserved.
+  </div>
+
+  <script>
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+
+    const letters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#0F0';
+      ctx.font = `${fontSize}px monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(drawMatrix, 50);
+
+    document.getElementById('bgSelect').addEventListener('input', function () {
+      canvas.style.backgroundColor = this.value;
+    });
+
+    setTimeout(() => {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('prank').style.display = 'block';
+
+      setTimeout(() => {
+        document.getElementById('prank').style.display = 'none';
+        document.getElementById('profile').style.display = 'block';
+
+        const texts = [
+          { id: 'typedName', text: 'Muhammad Hizbi Asegaf Almaimun' },
+          { id: 'typedDesc', text: 'Pelajar | Belajar Membuat Web HTML | Penjelajah Digital' },
+          { id: 'typedLocation', text: 'Lokasi: Garut, Indonesia' },
+          { id: 'typedBio', text: 'Halo, nama saya Muhammad Hizbi Asegaf Almaimun. Saya seorang pelajar yang memiliki ketertarikan di bidang belajar membuat web HTML. Saya senang belajar hal baru dan bereksperimen dengan teknologi web.' },
+          { id: 'typedGmail', text: '📧 Gmail: asegafhizbiasegaf@gmail.com' },
+          { id: 'typedInstagram', text: '📷 Instagram: @mhmmdhizbii' },
+          { id: 'typedClosing', text: 'Saya masih dalam proses pembelajaran dan eksplorasi seputar HTML. Terima kasih atas kunjungan Anda ke situs ini.' }
+        ];
+
+        let current = 0;
+
+        function typeWriter(text, elementId, i = 0, callback) {
+          if (i < text.length) {
+            document.getElementById(elementId).textContent += text.charAt(i);
+            setTimeout(() => typeWriter(text, elementId, i + 1, callback), 40);
+          } else if (callback) {
+            callback();
+          }
+        }
+
+        function startTyping() {
+          if (current < texts.length) {
+            typeWriter(texts[current].text, texts[current].id, 0, () => {
+              current++;
+              startTyping();
+            });
+          }
+        }
+
+        startTyping();
+      }, 2000); // durasi prank
+    }, 10000); // durasi loading
+  </script>
+</body>
+</html>
